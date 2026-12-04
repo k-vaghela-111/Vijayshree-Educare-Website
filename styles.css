@@ -1236,12 +1236,22 @@ html:not(.dark) .eyebrow {
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: rgba(5, 5, 7, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.28s var(--ease-out), visibility 0.28s;
+}
+
+.modal-backdrop::-webkit-scrollbar,
+.modal-dialog::-webkit-scrollbar {
+  display: none;
 }
 
 .modal-backdrop.open {
@@ -1252,8 +1262,13 @@ html:not(.dark) .eyebrow {
 .modal-dialog {
   position: relative;
   width: min(560px, 100%);
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: var(--bg-card);
   border: 1px solid var(--border-gold);
   border-radius: var(--radius-lg);
@@ -1750,10 +1765,40 @@ html:not(.dark) .eyebrow {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.45fr 0.85fr 1fr 1.15fr;
+  grid-template-columns: 1.2fr 1fr;
   gap: 2.5rem;
   padding-bottom: 3rem;
   border-bottom: 1px solid var(--border-color);
+  align-items: start;
+}
+
+/* FLOATING WHATSAPP BUTTON */
+.floating-whatsapp {
+  position: fixed;
+  right: 1.35rem;
+  bottom: 1.35rem;
+  z-index: 950;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #25d366;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 28px -6px rgba(37, 211, 102, 0.55);
+  transition: transform 0.28s var(--ease-out), box-shadow 0.28s;
+}
+
+.floating-whatsapp:hover {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 16px 34px -6px rgba(37, 211, 102, 0.72);
+}
+
+.floating-whatsapp svg {
+  width: 27px;
+  height: 27px;
+  fill: currentColor;
 }
 
 .footer-tagline {
@@ -2981,6 +3026,23 @@ html:not(.dark) .cta-banner {
   .inquiry-form,
   .modal-dialog {
     padding: 1.35rem;
+  }
+
+  .modal-backdrop {
+    align-items: flex-start;
+    padding: 0.85rem;
+  }
+
+  .modal-dialog {
+    max-height: calc(100dvh - 1.7rem);
+    margin: auto 0;
+  }
+
+  .floating-whatsapp {
+    right: 1rem;
+    bottom: 1rem;
+    width: 48px;
+    height: 48px;
   }
 
   .cta-banner {
