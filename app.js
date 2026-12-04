@@ -103,12 +103,15 @@
     if (isSwitchingTheme) return;
     isSwitchingTheme = true;
 
+    const currentlyDark = html.classList.contains('dark');
+    const curtainVariant = currentlyDark ? ' curtain-light' : '';
+
     const leftCurtain = document.createElement('div');
-    leftCurtain.className = 'theme-curtain theme-curtain-left';
+    leftCurtain.className = `theme-curtain theme-curtain-left${curtainVariant}`;
     leftCurtain.setAttribute('aria-hidden', 'true');
 
     const rightCurtain = document.createElement('div');
-    rightCurtain.className = 'theme-curtain theme-curtain-right';
+    rightCurtain.className = `theme-curtain theme-curtain-right${curtainVariant}`;
     rightCurtain.setAttribute('aria-hidden', 'true');
 
     document.body.append(leftCurtain, rightCurtain);

@@ -597,6 +597,26 @@ html:not(.dark) .btn-primary:hover {
   transform: translate3d(0, 0, 0);
 }
 
+.theme-curtain.curtain-light {
+  background-color: #f8f6f1;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.75) 0px,
+      rgba(226, 217, 200, 0.65) 28px,
+      rgba(156, 124, 72, 0.14) 52px,
+      rgba(232, 224, 210, 0.7) 78px
+    );
+}
+
+.theme-curtain-left.curtain-light {
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.18);
+}
+
+.theme-curtain-right.curtain-light {
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.18);
+}
+
 .theme-toggle {
   width: 42px;
   height: 42px;
