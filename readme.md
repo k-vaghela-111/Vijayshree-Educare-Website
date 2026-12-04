@@ -40,7 +40,7 @@ A modern, responsive, multi-page institutional website for **Vijayshree Educare 
 - **Dark & Light Mode** — Zero-flash theme persistence via `localStorage` + `head` pre-paint script and a smooth **two-curtain transition** effect.
 - **Smooth Motion & UI Components** — **Lenis** inertia scrolling synced with **GSAP + ScrollTrigger**, cursor-tracking **SpotlightCard** surfaces, sliding tab indicator, and animated FAQ accordion.
 - **Educational Backdrop** — Subtle math, science, and rocket vector line-art tuned for readability in both Dark and Light modes.
-- **WhatsApp & Email Lead Capture** — Enquiry forms validate user details, format a structured **WhatsApp** message to `+91 9662659793`, and send an email to `kp2082006@gmail.com` with the user's email as `Reply-To`.
+- **WhatsApp & Email Lead Capture** — Enquiry forms validate user details, format a structured **WhatsApp** message to `+91 93712 75439`, and send an email to `kp2082006@gmail.com` with the user's email as `Reply-To`.
 - **Fully Responsive** — Cleanly adapted for mobile, tablet/mid-size, and large desktop screens.
 
 ---
@@ -92,7 +92,5 @@ vijayshree-educare/
 
 - **Address:** Kalash Mangal Karyalay, Advi Peth, Vita-Tasgaon Road, Vita, Dist. Sangli, Maharashtra – 415311
 - **SJ Patil Sir:** `+91 93712 75439`
-- **Suraj Pawar Sir:** `+91 86009 02665`
-- **Dheeraj Patil Sir:** `+91 86009 01576`
 - **Email:** `vijayshreeeducarepvtltd2026@gmail.com`
 - **Instagram:** [@vijayshree_academy](https://www.instagram.com/vijayshree_academy)

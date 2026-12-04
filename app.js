@@ -539,7 +539,7 @@
     }
   });
 
-  const WHATSAPP_NUMBER = '919662659793';
+  const WHATSAPP_NUMBER = '919371275439';
   const TARGET_EMAIL = 'kp2082006@gmail.com';
 
   function sendToWhatsApp(details) {
