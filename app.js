@@ -160,6 +160,22 @@
     link.addEventListener('click', closeMobileDrawer);
   });
 
+  document.addEventListener('click', (e) => {
+    if (
+      mobileDrawer?.classList.contains('open') &&
+      navbar &&
+      !navbar.contains(e.target)
+    ) {
+      closeMobileDrawer();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileDrawer?.classList.contains('open')) {
+      closeMobileDrawer();
+    }
+  });
+
   /* -------------------------------------------------------
      3. LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER
   ------------------------------------------------------- */
@@ -267,38 +283,37 @@
         ['.directors-grid', '.director-card'],
         ['.faculty-grid', '.faculty-card'],
         ['.fees-grid', '.fee-card'],
-        ['.market-grid', '.market-card'],
-        ['.roadmap-steps', '.roadmap-step'],
       ].forEach(([containerSel, itemSel]) => {
         const container = document.querySelector(containerSel);
         if (!container) return;
         gsap.from(container.querySelectorAll(itemSel), {
-          y: 26,
+          y: 24,
           opacity: 0,
-          duration: 0.7,
-          stagger: 0.08,
+          duration: 0.65,
+          stagger: 0.07,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: container,
-            start: 'top 86%',
+            start: 'top 88%',
             once: true,
           },
         });
       });
 
-      /* Stagger programme cards on scroll */
-      if (document.querySelector('#programsGrid')) {
-        gsap.from('.program-card', {
-          y: 26,
+      /* Stagger visible programme cards on scroll */
+      const programsGrid = document.querySelector('#programsGrid');
+      if (programsGrid) {
+        gsap.from(programsGrid.querySelectorAll('.program-card:not(.hidden-card)'), {
+          y: 24,
           opacity: 0,
-          duration: 0.7,
-          stagger: 0.07,
+          duration: 0.65,
+          stagger: 0.06,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
-            trigger: '#programsGrid',
-            start: 'top 85%',
+            trigger: programsGrid,
+            start: 'top 88%',
             once: true,
           },
         });
@@ -408,10 +423,8 @@
 
   function updateTabIndicator(activeTab) {
     if (!tabIndicator || !filterTabsWrap || !activeTab) return;
-    const wrapRect = filterTabsWrap.getBoundingClientRect();
-    const tabRect = activeTab.getBoundingClientRect();
-    tabIndicator.style.width = `${tabRect.width}px`;
-    tabIndicator.style.transform = `translateX(${tabRect.left - wrapRect.left - 6.4}px)`;
+    tabIndicator.style.width = `${activeTab.offsetWidth}px`;
+    tabIndicator.style.transform = `translateX(${activeTab.offsetLeft}px)`;
   }
 
   const urlTrack = new URLSearchParams(window.location.search).get('track');
@@ -435,6 +448,12 @@
   const initialActiveTab = document.querySelector('.filter-tab.active');
   if (initialActiveTab) {
     requestAnimationFrame(() => updateTabIndicator(initialActiveTab));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const current = document.querySelector('.filter-tab.active');
+        if (current) updateTabIndicator(current);
+      });
+    }
     window.addEventListener('resize', () => {
       const current = document.querySelector('.filter-tab.active');
       if (current) updateTabIndicator(current);
@@ -601,6 +620,24 @@
     }
   }
 
+  function showSuccessToast(toastEl, label, waUrl) {
+    if (!toastEl) return;
+    toastEl.classList.remove('error');
+    toastEl.textContent = '';
+
+    toastEl.appendChild(
+      document.createTextNode(`Enquiry sent to email & opening WhatsApp for ${label}. `)
+    );
+    const link = document.createElement('a');
+    link.href = waUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.textDecoration = 'underline';
+    link.textContent = 'Click here if WhatsApp did not open';
+    toastEl.appendChild(link);
+    toastEl.appendChild(document.createTextNode('.'));
+  }
+
   modalInquiryForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const fullName = document.getElementById('modalName').value.trim();
@@ -611,8 +648,8 @@
     const message = document.getElementById('modalMessage')?.value.trim() || '';
     const selectedProgram = modalProgramInput?.value.trim() || 'this programme';
 
-    if (!fullName || !phone || !email) {
-      modalFormToast.textContent = 'Please enter your full name, phone number, and email address.';
+    if (!fullName || phone.replace(/\D/g, '').length < 7 || !email.includes('@')) {
+      modalFormToast.textContent = 'Please enter a valid full name, phone number, and email address.';
       modalFormToast.classList.add('error');
       return;
     }
@@ -630,8 +667,7 @@
     sendToEmail(payload);
     const waUrl = sendToWhatsApp(payload);
 
-    modalFormToast.classList.remove('error');
-    modalFormToast.innerHTML = `Enquiry sent to email &amp; opening WhatsApp for <strong>${selectedProgram}</strong>. <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Click here if WhatsApp did not open</a>.`;
+    showSuccessToast(modalFormToast, selectedProgram, waUrl);
     modalInquiryForm.reset();
     if (modalProgramInput) modalProgramInput.value = selectedProgram;
   });
@@ -651,8 +687,8 @@
     const mode = document.getElementById('mode')?.value || '';
     const message = document.getElementById('message')?.value.trim() || '';
 
-    if (!fullName || !phone || !email || !interest) {
-      formToast.textContent = 'Please fill in your name, phone number, email address, and programme.';
+    if (!fullName || phone.replace(/\D/g, '').length < 7 || !email.includes('@') || !interest) {
+      formToast.textContent = 'Please enter a valid name, phone number, email address, and programme.';
       formToast.classList.add('error');
       return;
     }
@@ -669,8 +705,7 @@
     sendToEmail(payload);
     const waUrl = sendToWhatsApp(payload);
 
-    formToast.classList.remove('error');
-    formToast.innerHTML = `Enquiry sent to email &amp; opening WhatsApp for <strong>${interest}</strong>. <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Click here if WhatsApp did not open</a>.`;
+    showSuccessToast(formToast, interest, waUrl);
     inquiryForm.reset();
   });
 })();
