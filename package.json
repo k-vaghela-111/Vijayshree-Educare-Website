@@ -1,0 +1,10 @@
+{
+  "name": "vijayshree-educare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vijayshree Educare Private Limited static multi-page website",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "start": "node dev-server.mjs"
+  }
+}
