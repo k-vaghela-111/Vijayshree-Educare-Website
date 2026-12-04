@@ -90,7 +90,7 @@ vijayshree-educare/
 
 ## Contact — Vijayshree Academy, Vita
 
-- **Address:** Kalash Mangal Karyalay, Advi Peth, Vita-Tasgaon Road
+- **Address:** Kalash Mangal Karyalay, Advi Peth, Vita-Tasgaon Road, Vita, Dist. Sangli, Maharashtra – 415311
 - **SJ Patil Sir:** `+91 93712 75439`
 - **Suraj Pawar Sir:** `+91 86009 02665`
 - **Dheeraj Patil Sir:** `+91 86009 01576`
