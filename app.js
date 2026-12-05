@@ -385,6 +385,7 @@
       '.solution-card',
       '.allocation-item',
       '.contact-detail-card',
+      '.location-card',
     ].join(', ');
 
     document.querySelectorAll(spotlightSelectors).forEach((card) => {

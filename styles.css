@@ -1661,34 +1661,38 @@ html:not(.dark) .filter-tab.active {
   color: var(--text-secondary);
 }
 
-/* CONTACT & FORM */
-.contact-grid {
-  display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  gap: 3rem;
-  align-items: start;
+/* CONTACT, LOCATION MAP & FORM */
+.contact-top-block {
+  margin-bottom: 2.25rem;
+}
+
+.contact-top-intro {
+  max-width: 720px;
 }
 
 .contact-cards {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  margin-top: 2rem;
+  margin-top: 1.65rem;
 }
 
 .contact-detail-card {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 1.15rem 1.3rem;
+  min-width: 0;
+  padding: 1.1rem 1.25rem;
   border-radius: var(--radius-md);
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  transition: border-color 0.3s, transform 0.3s var(--ease-out);
+  transition: border-color 0.3s, transform 0.3s var(--ease-out), box-shadow 0.3s;
 }
 
 .contact-detail-card:hover {
   border-color: var(--border-gold);
-  transform: translateX(4px);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card);
 }
 
 .cd-icon {
@@ -1710,16 +1714,179 @@ html:not(.dark) .filter-tab.active {
 }
 
 .cd-value {
+  display: block;
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
   word-break: break-word;
 }
 
-.inquiry-form {
+.contact-grid {
+  display: grid;
+  grid-template-columns: 0.98fr 1.02fr;
+  gap: 2rem;
+  align-items: stretch;
+}
+
+/* Location & Directions Card (Paired Beside Enquiry Form) */
+.location-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
   background: var(--bg-card);
   border: 1px solid var(--border-gold);
   border-radius: var(--radius-lg);
-  padding: 2.2rem;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: border-color 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+}
+
+.location-card:hover {
+  box-shadow: var(--shadow-glow);
+}
+
+.location-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.65rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.location-heading-wrap {
+  min-width: 0;
+}
+
+.location-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.location-pin-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.location-title-row h3 {
+  font-size: 1.22rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.location-address-sub {
+  margin-top: 0.32rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.location-dir-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.location-map-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 380px;
+  background: var(--bg-alt);
+  overflow: hidden;
+}
+
+.location-map-frame {
+  position: absolute;
+  top: -215px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: calc(100% + 215px);
+  border: 0;
+  transition: filter 0.4s var(--ease-out);
+}
+
+html.dark .location-map-frame {
+  filter: invert(91%) hue-rotate(180deg) brightness(95%) contrast(92%) saturate(88%);
+}
+
+html:not(.dark) .location-map-frame {
+  filter: saturate(0.95) contrast(1.02);
+}
+
+.location-open-chip {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  background: rgba(20, 20, 24, 0.92);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.25s var(--ease-out), border-color 0.25s, background-color 0.25s;
+}
+
+.location-open-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  background: rgba(20, 20, 24, 0.98);
+}
+
+html:not(.dark) .location-open-chip {
+  color: var(--gold-dark);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(156, 124, 72, 0.28);
+  box-shadow: 0 6px 18px -4px rgba(17, 17, 17, 0.16);
+}
+
+html:not(.dark) .location-open-chip:hover {
+  background: #ffffff;
+  border-color: var(--gold);
+}
+
+.location-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.5rem;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.location-card-footer svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.inquiry-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  padding: 2.1rem;
   box-shadow: var(--shadow-card);
 }
 
@@ -2583,6 +2750,11 @@ html:not(.dark) .page-hero {
     gap: 2rem;
   }
 
+  .location-map-wrap {
+    height: 380px;
+    min-height: 380px;
+  }
+
   .faculty-grid,
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2676,9 +2848,33 @@ html:not(.dark) .page-hero {
   .usp-grid,
   .stp-grid,
   .programs-grid,
+  .contact-cards,
   .footer-grid,
   .form-row {
     grid-template-columns: 1fr;
+  }
+
+  .location-card-header {
+    padding: 1.2rem 1.25rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .location-map-wrap {
+    height: 360px;
+    min-height: 360px;
+  }
+
+  .location-open-chip {
+    top: 0.7rem;
+    left: 0.7rem;
+    padding: 0.44rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .location-card-footer {
+    padding: 0.85rem 1.25rem;
+    align-items: flex-start;
   }
 
   .metric-divider {
