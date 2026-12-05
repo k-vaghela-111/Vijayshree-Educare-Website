@@ -709,4 +709,230 @@
     showSuccessToast(formToast, interest, waUrl);
     inquiryForm.reset();
   });
+
+  /* -------------------------------------------------------
+     10. DESKTOP CHALKBOARD LIVE WRITING, DUSTER & DUST
+  ------------------------------------------------------- */
+  const chalkboardSurface = document.querySelector('.chalkboard-surface');
+  if (chalkboardSurface) {
+    const chalkLines = Array.from(chalkboardSurface.querySelectorAll('.chalk-line'));
+    const chalkTexts = chalkLines.map((line) => line.querySelector('.chalk-text'));
+    const chalkStick = chalkboardSurface.querySelector('.chalk-stick');
+    const ledgeDuster = chalkboardSurface.parentElement?.querySelector('.chalkboard-duster');
+    const desktopMedia = window.matchMedia('(min-width: 993px)');
+    let chalkRunId = 0;
+
+    const dustLayer = document.createElement('div');
+    dustLayer.className = 'board-dust-layer';
+    chalkboardSurface.appendChild(dustLayer);
+
+    const boardDuster = document.createElement('div');
+    boardDuster.className = 'board-duster';
+    const boardDusterBody = document.createElement('div');
+    boardDusterBody.className = 'board-duster-body';
+    boardDuster.appendChild(boardDusterBody);
+    chalkboardSurface.appendChild(boardDuster);
+
+    const spawnDust = (x, y, mode) => {
+      if (dustLayer.childElementCount > 45) return;
+      const count = mode === 'erase' ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        const mote = document.createElement('span');
+        mote.className = 'board-dust-mote';
+        const size = mode === 'erase' ? 2.4 + Math.random() * 2.8 : 1.8 + Math.random() * 1.8;
+        const dx = (Math.random() - 0.5) * (mode === 'erase' ? 20 : 12);
+        const dy = (mode === 'erase' ? 10 : 8) + Math.random() * (mode === 'erase' ? 18 : 12);
+        const dur = (mode === 'erase' ? 580 : 500) + Math.random() * 320;
+        mote.style.width = `${size.toFixed(1)}px`;
+        mote.style.height = `${size.toFixed(1)}px`;
+        mote.style.left = `${(x + (Math.random() - 0.5) * 8).toFixed(1)}px`;
+        mote.style.top = `${(y + (Math.random() - 0.5) * 6).toFixed(1)}px`;
+        mote.style.setProperty('--dust-dx', `${dx.toFixed(1)}px`);
+        mote.style.setProperty('--dust-dy', `${dy.toFixed(1)}px`);
+        mote.style.setProperty('--dust-dur', `${dur.toFixed(0)}ms`);
+        mote.style.setProperty('--dust-alpha', mode === 'erase' ? '0.72' : '0.52');
+        dustLayer.appendChild(mote);
+        setTimeout(() => mote.remove(), dur + 60);
+      }
+    };
+
+    const showAllChalkImmediate = () => {
+      chalkTexts.forEach((textEl) => {
+        if (textEl) textEl.style.clipPath = 'inset(0 0 0 0)';
+      });
+      if (chalkStick) chalkStick.classList.remove('is-active', 'is-writing');
+      boardDuster.classList.remove('is-active', 'is-returning');
+      if (ledgeDuster) ledgeDuster.classList.remove('is-lifted');
+      dustLayer.replaceChildren();
+    };
+
+    const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const writeChalkLine = (lineEl, textEl, runId) =>
+      new Promise((resolve) => {
+        const textLen = (textEl.textContent || '').trim().length;
+        const duration = Math.max(680, Math.min(1250, textLen * 44));
+        const startTime = performance.now();
+        let lastDustAt = 0;
+
+        if (chalkStick) {
+          chalkStick.classList.remove('is-resting');
+          chalkStick.classList.add('is-active', 'is-writing');
+        }
+
+        const step = (now) => {
+          if (runId !== chalkRunId || !desktopMedia.matches) {
+            resolve(false);
+            return;
+          }
+          const raw = Math.min(1, (now - startTime) / duration);
+          const eased = 0.5 - Math.cos(raw * Math.PI) / 2;
+          const rightPct = Math.max(0, (1 - eased) * 100);
+          textEl.style.clipPath = `inset(0 ${rightPct.toFixed(2)}% 0 0)`;
+
+          const tipX = textEl.offsetLeft + textEl.offsetWidth * eased;
+          const bobY = Math.sin(raw * Math.PI * 10) * 1.8;
+          const tipY = lineEl.offsetTop + textEl.offsetHeight * 0.72 + bobY;
+
+          if (chalkStick) {
+            chalkStick.style.transform = `translate3d(${tipX.toFixed(1)}px, ${tipY.toFixed(1)}px, 0)`;
+          }
+          if (now - lastDustAt > 75 && raw < 0.96) {
+            lastDustAt = now;
+            spawnDust(tipX, tipY + 2, 'write');
+          }
+
+          if (raw < 1) {
+            requestAnimationFrame(step);
+          } else {
+            textEl.style.clipPath = 'inset(0 0 0 0)';
+            resolve(true);
+          }
+        };
+
+        requestAnimationFrame(step);
+      });
+
+    const eraseChalkLine = (lineEl, textEl, runId) =>
+      new Promise((resolve) => {
+        const duration = Math.max(950, Math.min(1450, textEl.offsetWidth * 3.8));
+        const startTime = performance.now();
+        let lastDustAt = 0;
+
+        boardDuster.classList.remove('is-returning');
+        boardDuster.classList.add('is-active');
+
+        const step = (now) => {
+          if (runId !== chalkRunId || !desktopMedia.matches) {
+            resolve(false);
+            return;
+          }
+          const raw = Math.min(1, (now - startTime) / duration);
+          const eased = 0.5 - Math.cos(raw * Math.PI) / 2;
+          const leftPct = Math.min(100, eased * 100);
+          textEl.style.clipPath = `inset(0 0 0 ${leftPct.toFixed(2)}%)`;
+
+          const wipeX = textEl.offsetLeft + textEl.offsetWidth * eased - 16;
+          const scrubY = Math.sin(raw * Math.PI * 6) * 2.8;
+          const wipeY = lineEl.offsetTop + textEl.offsetHeight * 0.35 + scrubY;
+
+          boardDuster.style.transform = `translate3d(${wipeX.toFixed(1)}px, ${wipeY.toFixed(1)}px, 0)`;
+          if (now - lastDustAt > 60 && raw < 0.96) {
+            lastDustAt = now;
+            spawnDust(wipeX + 18, wipeY + 12, 'erase');
+          }
+
+          if (raw < 1) {
+            requestAnimationFrame(step);
+          } else {
+            textEl.style.clipPath = 'inset(0 0 0 100%)';
+            resolve(true);
+          }
+        };
+
+        requestAnimationFrame(step);
+      });
+
+    const startChalkSequence = async () => {
+      const runId = ++chalkRunId;
+      if (prefersReducedMotion || !desktopMedia.matches) {
+        showAllChalkImmediate();
+        return;
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch {
+          // Proceed cleanly if font promise rejects
+        }
+      }
+
+      await waitMs(450);
+
+      while (runId === chalkRunId && desktopMedia.matches) {
+        chalkTexts.forEach((textEl) => {
+          if (textEl) {
+            textEl.style.opacity = '';
+            textEl.style.clipPath = 'inset(0 100% 0 0)';
+          }
+        });
+
+        for (let i = 0; i < chalkLines.length; i++) {
+          if (runId !== chalkRunId || !desktopMedia.matches) return;
+          const textEl = chalkTexts[i];
+          if (!textEl) continue;
+          const completed = await writeChalkLine(chalkLines[i], textEl, runId);
+          if (!completed) return;
+          if (chalkStick) chalkStick.classList.remove('is-writing');
+          await waitMs(150);
+        }
+
+        if (chalkStick) {
+          chalkStick.classList.add('is-resting');
+          const restX = Math.max(24, chalkboardSurface.clientWidth - 62);
+          const restY = chalkboardSurface.clientHeight - 10;
+          chalkStick.style.transform = `translate3d(${restX}px, ${restY}px, 0)`;
+        }
+
+        await waitMs(6000);
+        if (runId !== chalkRunId || !desktopMedia.matches) return;
+
+        if (chalkStick) chalkStick.classList.remove('is-active');
+        if (ledgeDuster) ledgeDuster.classList.add('is-lifted');
+
+        boardDuster.style.transform = `translate3d(20px, ${(chalkboardSurface.clientHeight - 16).toFixed(0)}px, 0)`;
+        boardDuster.classList.add('is-active');
+        await waitMs(90);
+
+        for (let i = 0; i < chalkLines.length; i++) {
+          if (runId !== chalkRunId || !desktopMedia.matches) return;
+          const textEl = chalkTexts[i];
+          if (!textEl) continue;
+          const erased = await eraseChalkLine(chalkLines[i], textEl, runId);
+          if (!erased) return;
+          await waitMs(170);
+        }
+
+        boardDuster.classList.add('is-returning');
+        boardDuster.style.transform = `translate3d(20px, ${(chalkboardSurface.clientHeight - 8).toFixed(0)}px, 0)`;
+        await waitMs(700);
+        if (runId !== chalkRunId || !desktopMedia.matches) return;
+
+        boardDuster.classList.remove('is-active', 'is-returning');
+        if (ledgeDuster) ledgeDuster.classList.remove('is-lifted');
+        await waitMs(380);
+      }
+    };
+
+    startChalkSequence();
+    desktopMedia.addEventListener('change', () => {
+      if (desktopMedia.matches) {
+        startChalkSequence();
+      } else {
+        chalkRunId++;
+        showAllChalkImmediate();
+      }
+    });
+  }
 })();
