@@ -40,7 +40,21 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
-server.listen(PORT, () => {
+let currentPort = PORT;
+const MAX_PORT_ATTEMPTS = 10;
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE' && currentPort - PORT < MAX_PORT_ATTEMPTS) {
+    console.log(`  Port ${currentPort} is already in use, trying ${currentPort + 1}...`);
+    currentPort += 1;
+    server.listen(currentPort);
+    return;
+  }
+  console.error(err);
+  process.exit(1);
+});
+
+server.listen(currentPort, () => {
   console.log(`\n  Vijayshree Educare dev server running at:`);
-  console.log(`  http://localhost:${PORT}\n`);
+  console.log(`  http://localhost:${currentPort}\n`);
 });
